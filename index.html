@@ -7,7 +7,12 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✨</text></svg>">
 <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Dancing+Script:wght@600&display=swap" rel="stylesheet">
 <style>
-
+.music-btn{position:fixed;right:18px;bottom:18px;z-index:10;width:46px;height:46px;border-radius:50%;
+  border:1px solid rgba(255,140,200,.5);background:rgba(40,10,40,.7);color:#ff8cc8;font-size:1.2rem;cursor:pointer;
+  backdrop-filter:blur(6px);box-shadow:0 0 14px rgba(255,105,180,.35);transition:transform .2s,box-shadow .2s}
+.music-btn:hover{transform:scale(1.08)}
+.music-btn:focus-visible{outline:2px solid #ffc2e2;outline-offset:2px}
+.music-btn.playing{animation:pulse 1.6s infinite;color:#ffd1e8}
 .r-name { font-family: 'Great Vibes', cursive; font-size: 4rem; font-weight: 400; }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
@@ -109,6 +114,9 @@ body{
   </defs>
 </svg>
 
+<audio id="bgm" src="musica.mp3" loop preload="auto"></audio>
+<button class="music-btn" id="musicBtn" type="button" aria-label="Reproducir música" title="Música">♪</button>
+
 <canvas id="sparkleCanvas"></canvas>
 <div class="glint" id="glint"></div>
 <div class="glitter"></div>
@@ -188,6 +196,40 @@ body{
 </div>
 
 <script>
+
+/* ---------- Música ---------- */
+const bgm = document.getElementById('bgm');
+const musicBtn = document.getElementById('musicBtn');
+bgm.volume = 0.5; // 0 a 1
+
+function syncMusicBtn() {
+  const on = !bgm.paused;
+  musicBtn.classList.toggle('playing', on);
+  musicBtn.textContent = on ? '❚❚' : '♪';
+  musicBtn.setAttribute('aria-label', on ? 'Pausar música' : 'Reproducir música');
+}
+musicBtn.addEventListener('click', e => {
+  e.stopPropagation();
+  if (bgm.muted) { bgm.muted = false; bgm.play().catch(() => {}); return; }
+  bgm.paused ? bgm.play().catch(() => {}) : bgm.pause();
+});
+bgm.addEventListener('play', syncMusicBtn);
+bgm.addEventListener('pause', syncMusicBtn);
+
+// Autoplay: se intenta con sonido; si el navegador lo bloquea, arranca
+// silenciado (eso sí lo permite) y se activa el sonido en la primera interacción.
+function unlockSound() {
+  bgm.muted = false;
+  if (bgm.paused) bgm.play().catch(() => {});
+}
+['pointerdown', 'keydown', 'touchstart'].forEach(ev =>
+  document.addEventListener(ev, unlockSound, { once: true, capture: true })
+);
+
+bgm.play().catch(() => {
+  bgm.muted = true;
+  bgm.play().catch(() => {}); // si falla incluso así, arrancará con la primera interacción
+});
 /* ---------- Configuración ---------- */
 const XAT_USERS = { hanna: 'toxica', dekz: 'dekz' }; // usernames exactos en xat
 const QUOTES = [
