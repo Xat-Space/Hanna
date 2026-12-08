@@ -7,6 +7,12 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✨</text></svg>">
 <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Dancing+Script:wght@600&display=swap" rel="stylesheet">
 <style>
+.intro{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
+  cursor:pointer;border:0;width:100%;font:inherit;color:#ffd1e8;
+  background:radial-gradient(circle at 50% 40%,#5a1744 0%,#1a0a1f 75%);transition:opacity .8s ease,visibility .8s}
+.intro.hide{opacity:0;visibility:hidden;pointer-events:none}
+.intro-heart{font-size:4.5rem;color:#ff7ac0;animation:beat 1.3s ease-in-out infinite;filter:drop-shadow(0 0 16px #ff7ac0)}
+.intro-text{font-size:.85rem;letter-spacing:4px;text-transform:uppercase;color:#ffc2e2}
 .music-btn{position:fixed;right:18px;bottom:18px;z-index:10;width:46px;height:46px;border-radius:50%;
   border:1px solid rgba(255,140,200,.5);background:rgba(40,10,40,.7);color:#ff8cc8;font-size:1.2rem;cursor:pointer;
   backdrop-filter:blur(6px);box-shadow:0 0 14px rgba(255,105,180,.35);transition:transform .2s,box-shadow .2s}
@@ -114,6 +120,11 @@ body{
   </defs>
 </svg>
 
+<button class="intro" id="intro" type="button" aria-label="Entrar">
+  <span class="intro-heart">♥</span>
+  <span class="intro-text">Toca para entrar</span>
+</button>
+
 <audio id="bgm" src="musica.mp3" loop preload="auto"></audio>
 <button class="music-btn" id="musicBtn" type="button" aria-label="Reproducir música" title="Música">♪</button>
 
@@ -196,6 +207,14 @@ body{
 </div>
 
 <script>
+const intro = document.getElementById('intro');
+intro.addEventListener('click', () => {
+  bgm.muted = false;
+  bgm.play().catch(() => {});
+  intro.classList.add('hide');
+  setTimeout(() => intro.remove(), 900);
+});
+
 
 /* ---------- Música ---------- */
 const bgm = document.getElementById('bgm');
