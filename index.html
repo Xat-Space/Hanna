@@ -144,7 +144,7 @@ body{
       <div class="stat-lbl">Love</div>
     </button>
 
-    <div class="badge offline" data-user="hanna">
+    <div class="badge offline" data-user="hanna" style="display:none">
       <span class="badge-dot"></span><span class="lbl">OFFLINE</span>
     </div>
   </div>
@@ -165,7 +165,7 @@ body{
     </div>
 
     <div class="tab" id="tab-love">
-      <div class="r-tag">✦ love ✦</div>
+      <div class="r-tag">✦ Love ✦</div>
       <div class="r-name">Hanna <span class="amp">♡</span> Dekz</div>
       <div class="r-role"></div>
       <hr class="r-divider">
@@ -189,7 +189,7 @@ body{
 
 <script>
 /* ---------- Configuración ---------- */
-const XAT_USERS = { hanna: 'toxica', dekz: 'Dekz' }; // usernames exactos en xat
+const XAT_USERS = { hanna: 'toxica', dekz: 'dekz' }; // usernames exactos en xat
 const QUOTES = [
   ""
 ];
@@ -205,7 +205,7 @@ avatar.addEventListener('error', () => {
 const loveBtn = document.getElementById('loveBtn');
 const tabProfile = document.getElementById('tab-profile');
 const tabLove = document.getElementById('tab-love');
-let activeTab = 'profile';
+let activeTab = 'love';
 
 function setTab(tab) {
   activeTab = tab;
@@ -218,7 +218,7 @@ function setTab(tab) {
   }
 }
 loveBtn.addEventListener('click', () => setTab(activeTab === 'love' ? 'profile' : 'love'));
-
+setTab('love');
 /* ---------- Estado en xat ---------- */
 function paintStatus(user, status) {
   document.querySelectorAll(`.badge[data-user="${user}"]`).forEach(el => {
