@@ -305,7 +305,7 @@ async function refreshStatus() {
   entries.forEach(([key], i) => paintStatus(key, results[i]));
 }
 refreshStatus();
-setInterval(refreshStatus, 60000);
+setInterval(refreshStatus, 20000);
 
 /* ---------- Destello suave ---------- */
 const glint = document.getElementById('glint');
