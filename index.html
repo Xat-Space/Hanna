@@ -51,12 +51,12 @@ body{
 .left{width:260px;padding:28px 22px;border-right:1px solid rgba(255,140,200,.25);
   display:flex;flex-direction:column;align-items:center;gap:14px}
 
-.hex-wrap{position:relative;width:170px;height:158px;margin-bottom:8px}
-.hex-bg-outer,.hex-bg,.avatar,#initials{position:absolute;clip-path:url(#heart)}
-.hex-bg-outer{inset:0;background:linear-gradient(135deg,#ff7ac0,#ffc2e2,#ff4d9d)}
-.hex-wrap{animation:hexGlow 3s ease-in-out infinite}
-.hex-bg{inset:4px;background:#2a0f2e}
-.avatar{inset:8px;width:calc(100% - 16px);height:calc(100% - 16px);object-fit:cover}
+.hex-wrap-heart{position:relative;width:170px;height:158px;margin-bottom:8px}
+.hex-bg-outer-heart,.hex-bg-heart,.avatar-heart,#initials{position:absolute;clip-path:url(#heart)}
+.hex-bg-outer-heart{inset:0;background:linear-gradient(135deg,#ff7ac0,#ffc2e2,#ff4d9d)}
+.hex-wrap-heart{animation:hexGlow 3s ease-in-out infinite}
+.hex-bg-heart{inset:4px;background:#2a0f2e}
+.avatar-heart{inset:8px;width:calc(100% - 16px);height:calc(100% - 16px);object-fit:cover}
 #initials{inset:8px;display:none;align-items:center;justify-content:center;font-size:2rem;font-weight:700;color:#ffb3da;background:#3a1240}
 @keyframes hexGlow{0%,100%{filter:drop-shadow(0 0 6px #ff7ac0)}50%{filter:drop-shadow(0 0 18px #ffc2e2)}}
 
@@ -137,11 +137,11 @@ body{
 
   <!-- LEFT -->
   <div class="left">
-    <div class="hex-wrap">
-      <div class="hex-bg-outer"></div>
-      <div class="hex-bg"></div>
+    <div class="hex-wrap-heart">
+      <div class="hex-bg-outer-heart"></div>
+      <div class="hex-bg-heart"></div>
       <!-- 🔗 URL DE LA FOTO DE HANNA -->
-      <img class="avatar" id="avatar" src="https://xatimg.com/image/2VtYHC8knZSf.png" alt="Foto de perfil">
+      <img class="avatar-heart" id="avatar" src="https://xatimg.com/image/2VtYHC8knZSf.png" alt="Foto de perfil">
       <div id="initials">HNA</div>
     </div>
 
