@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Feliz Navidad, mi amor</title>
+<link href="https://fonts.googleapis.com/css2?family=Berkshire+Swash&family=Nunito:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--cielo:#0d1b3d;--nieve:#f5f7ff;--oro:#ffd27a;--rojo:#d9304f;color-scheme:dark;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--cielo);color:var(--nieve);font:600 1.1rem/1.6 Nunito,sans-serif;text-align:center;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:manipulation}
+main{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.4rem;padding:1.5rem;pointer-events:none}
+h1{font:400 clamp(2.4rem,11vw,4.5rem)/1.15 'Berkshire Swash',cursive;color:var(--oro);text-shadow:0 0 24px #ffb84766}
+p{max-width:22rem;min-height:5rem;text-shadow:0 2px 8px #000}
+button{pointer-events:auto;font:600 1.1rem Nunito,sans-serif;background:var(--rojo);color:var(--nieve);border:0;border-radius:99px;padding:.9rem 2rem;cursor:pointer}
+button:focus-visible{outline:3px solid var(--oro);outline-offset:3px}
+</style>
+</head>
+<body>
+<canvas aria-hidden="true"></canvas>
+<main>
+<h1>Feliz Navidad, mi amor</h1>
+<p aria-live="polite">Tengo un regalito para ti. Ábrelo cuando estés lista.</p>
+<button>Abrir mi regalo 🎁</button>
+</main>
+<script>
+const c=document.querySelector('canvas'),x=c.getContext('2d'),p=document.querySelector('p'),b=document.querySelector('button');
+let W,H,parts=[],abierto=false,i=0,t=0;
+function medir(){const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0)}
+addEventListener('resize',medir);medir();
+const copos=Array.from({length:70},()=>({x:Math.random(),y:Math.random(),r:Math.random()*2+.6,v:Math.random()*.0008+.0004}));
+const colores=['#ffd27a','#ff5c7a','#7ee0a1','#8fc7ff','#f5f7ff'];
+function estallar(px,py,corazon){
+  const col=corazon?'#ff5c7a':colores[Math.random()*5|0];
+  for(let k=0;k<70;k++){
+    const a=k/70*6.283;let vx,vy;
+    if(corazon){vx=16*Math.sin(a)**3*.22;vy=-(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))*.22}
+    else{const s=Math.random()*4+1;vx=Math.cos(a)*s;vy=Math.sin(a)*s}
+    parts.push({x:px,y:py,vx,vy,vida:1,col});
+  }
+}
+const azar=h=>estallar(W*(.15+Math.random()*.7),H*(.1+Math.random()*.3),h);
+function dibujar(){
+  t++;x.clearRect(0,0,W,H);
+  x.fillStyle='#f5f7ff';
+  for(const s of copos){s.y=(s.y+s.v*2)%1;x.globalAlpha=.6;x.beginPath();x.arc(s.x*W+Math.sin(t/60+s.r*9)*8,s.y*H,s.r,0,6.283);x.fill()}
+  const alto=Math.min(H*.2,170);
+  for(let k=0;k<70;k++){
+    const f=k/70,px=W/2+Math.sin(k*2.4)*f*alto*.55,py=H-alto-12+f*alto;
+    x.globalAlpha=.55+.45*Math.sin(t/20+k);x.fillStyle=k%7?'#4fcf86':colores[k%4];
+    x.beginPath();x.arc(px,py,3.2,0,6.283);x.fill();
+  }
+  x.globalAlpha=1;x.fillStyle='#ffd27a';x.font='24px serif';x.textAlign='center';x.fillText('★',W/2,H-alto-14);
+  for(const q of parts){q.x+=q.vx;q.y+=q.vy;q.vx*=.975;q.vy=q.vy*.975+.025;q.vida-=.011;x.globalAlpha=Math.max(q.vida,0);x.fillStyle=q.col;x.beginPath();x.arc(q.x,q.y,2.3,0,6.283);x.fill()}
+  parts=parts.filter(q=>q.vida>0);
+  if(abierto&&t%55==0)azar(t%220==0);
+  requestAnimationFrame(dibujar);
+}
+dibujar();
+c.addEventListener('pointerdown',e=>estallar(e.clientX,e.clientY));
+const mensajes=[
+  'Feliz Navidad, mi amor. 🎄✨ Te amo ♥️',
+  'Esta Navidad no necesito pedir nada, porque ya te tengo a ti.',
+  'Que nunca nos falten motivos para reír juntos.',
+  'Que la magia de la Navidad nos acompañe siempre.',
+  'Gracias por hacer que cada día sea especial.',
+  'Me enamoré de ti una vez y lo sigo haciendo cada día.',
+  'Te Amo muchisimo 😍'
+];
+b.onclick=()=>{
+  abierto=true;
+  p.textContent=mensajes[i];
+  azar(true);azar(false);
+  i=(i+1)%mensajes.length;
+  b.textContent=i==0?'Leer otra vez':i==mensajes.length-1?'Falta lo más importante':'Siguiente ✨';
+};
+</script>
+</body>
+</html>
