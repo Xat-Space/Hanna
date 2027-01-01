@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Feliz 2027</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;1,9..144,500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{margin:0;height:100%}
+body{background:#14103a linear-gradient(#0d0a2b,#14103a 55%,#3b1d52);color:#fdf1e7;font-family:Fraunces,Georgia,serif;font-weight:300;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+main{position:relative;height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:0 20px;pointer-events:none;text-shadow:0 2px 16px #0d0a2b}
+h1{margin:0 0 .5em;font-style:italic;font-weight:500;font-size:clamp(2.4rem,10vw,5.5rem);line-height:1.05}
+p{margin:0;font-size:clamp(1rem,4vw,1rem);line-height:1.6;max-width:32ch}
+#reloj{display:flex;gap:clamp(14px,5vw,40px);margin:1.6em 0;font-variant-numeric:tabular-nums}
+#reloj b{display:block;font-weight:300;font-size:clamp(2.6rem,13vw,6rem);color:#ffd27a;line-height:1}
+#reloj[hidden]{display:none}
+small{position:absolute;bottom:20px;font-size:.95rem;opacity:.75}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<main>
+<h1 id="titulo">Falta poquito, mi amor</h1>
+<div id="reloj"><span><b id="h">00</b>horas</span><span><b id="m">00</b>minutos</span><span><b id="s">00</b>segundos</span></div>
+<p id="msg">Quiero empezar 2027 igual que quiero terminarlo: contigo.</p>
+<p id="msg2" style="font-size:clamp(1rem,4vw,0.8rem)"></p>
+<small id="pista">A medianoche se enciende el cielo ❤</small>
+</main>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d'),$=i=>document.getElementById(i);
+const colores=['#ffd27a','#ff6f91','#ff9671','#b39cff','#7ee8fa','#ffffff'];
+const calma=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W,H,cohetes=[],chispas=[],fiesta=false;
+function talla(){const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0)}
+addEventListener('resize',talla);talla();
+const azar=(a,b)=>a+Math.random()*(b-a);
+function lanzar(tx=azar(W*.1,W*.9),ty=azar(H*.08,H*.45),corazon=Math.random()<.25){
+  cohetes.push({x:tx+azar(-40,40),y:H,sx:tx,sy:H,tx,ty,t:0,corazon,col:colores[Math.random()*colores.length|0]});
+}
+function explotar(r){
+  const n=calma?30:90,f=Math.min(W,600)/600+.4;
+  for(let i=0;i<n;i++){
+    const a=i/n*Math.PI*2;let vx,vy;
+    if(r.corazon){vx=16*Math.sin(a)**3/4;vy=-(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))/4}
+    else{const v=azar(1,5);vx=Math.cos(a)*v;vy=Math.sin(a)*v}
+    chispas.push({x:r.tx,y:r.ty,vx:vx*f,vy:vy*f,vida:1,col:r.col});
+  }
+}
+function cuadro(){
+  x.globalCompositeOperation='destination-out';x.fillStyle='rgba(0,0,0,.2)';x.fillRect(0,0,W,H);
+  x.globalCompositeOperation='lighter';
+  cohetes=cohetes.filter(r=>{
+    r.t+=.025;const e=1-(1-r.t)**2;
+    r.x=r.sx+(r.tx-r.sx)*e;r.y=r.sy+(r.ty-r.sy)*e;
+    x.fillStyle=r.col;x.fillRect(r.x-1.5,r.y,3,7);
+    if(r.t>=1){explotar(r);return false}return true;
+  });
+  chispas=chispas.filter(p=>{
+    p.x+=p.vx;p.y+=p.vy;p.vx*=.96;p.vy=p.vy*.96+.035;p.vida-=.013;
+    x.globalAlpha=Math.max(p.vida,0);x.fillStyle=p.col;x.beginPath();x.arc(p.x,p.y,1.8,0,7);x.fill();
+    return p.vida>0;
+  });
+  x.globalAlpha=1;requestAnimationFrame(cuadro);
+}
+cuadro();
+addEventListener('pointerdown',e=>{if(fiesta)lanzar(e.clientX,e.clientY)});
+// Medianoche del 1 de enero de 2027, hora del centro de México (UTC-6)
+const meta=Date.parse('2027-01-01T00:00:00-06:00');
+function tic(){
+  const falta=Math.max(0,Math.ceil((meta-Date.now())/1000));
+  $('h').textContent=String(falta/3600|0).padStart(2,'0');
+  $('m').textContent=String((falta%3600)/60|0).padStart(2,'0');
+  $('s').textContent=String(falta%60).padStart(2,'0');
+  if(!falta&&!fiesta){
+    fiesta=true;$('reloj').hidden=true;$('pista').textContent='Toca el cielo para lanzar más fuegos ❤';
+    $('titulo').textContent='¡Feliz 2027, mi amor!';
+    $('msg').textContent='Deseo que este año nuevo venga lleno de salud y de lo mejor para ti, mi amor. Que sigamos juntos este, el que viene y todos los que vengan después, a pesar de las adversidades.';
+    $('msg2').textContent='Nunca olvides que Te Amo y que eres muy especial para mí. ❤️';
+    for(let i=0;i<8;i++)setTimeout(()=>lanzar(undefined,undefined,i%2==0),i*250);
+  }
+}
+tic();setInterval(tic,250);
+setInterval(()=>{if(fiesta&&!document.hidden){lanzar();if(!calma){lanzar();lanzar()}}},calma?2500:900);
+</script>
+</body>
+</html>
